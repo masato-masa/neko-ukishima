@@ -12,12 +12,13 @@ export interface Tune {
   LOCK: boolean; // ドラッグを はじめの 向きの 線に 固定する
   CENTROID: boolean; // タップは 触っている あいだの 重心で えらぶ（false: 指を はなした 点）
   DEAD: number; // タップ位置が マスの ふちから この 割合（マス単位）より 近い ときは えらばない
+  AVGLINE?: boolean; // ドラッグの 線（行・列）は 触りはじめから ドラッグが 始まるまでの 平均の 位置で えらぶ
   IMMEDIATE: boolean; // 触った 瞬間に 切りかえる（素朴）
 }
 export const TUNES: Record<string, Tune> = {
   naive: { DRAG_PX: 0, TAP_PX: 7, LOCK: false, CENTROID: false, DEAD: 0, IMMEDIATE: true },
   old: { DRAG_PX: 18, TAP_PX: 24, LOCK: true, CENTROID: true, DEAD: 0.06, IMMEDIATE: false },
-  new: { DRAG_PX: 28, TAP_PX: 32, LOCK: true, CENTROID: true, DEAD: 0.04, IMMEDIATE: false },
+  new: { DRAG_PX: 34, TAP_PX: 32, LOCK: true, CENTROID: true, DEAD: 0.04, AVGLINE: true, IMMEDIATE: false },
 };
 
 export interface Env {
@@ -133,6 +134,10 @@ export class Stroke {
     const s = cellAt(this.x0, this.y0, t, n);
     const sc = s >= 0 ? s : cellAt(Math.max(0, Math.min(n * t - 1, this.x0)), Math.max(0, Math.min(n * t - 1, this.y0)), t, n);
     this.fixed = this.axis === 'h' ? Math.floor(sc / n) : sc % n;
+    if (this.tune.AVGLINE) {
+      const m = (this.axis === 'h' ? this.sy : this.sx) / this.cnt;
+      this.fixed = Math.max(0, Math.min(n - 1, Math.floor(m / t)));
+    }
     this.last = -1;
     // はじめの マスから 今の 位置まで
     const k0 = this.axis === 'h' ? sc % n : Math.floor(sc / n);

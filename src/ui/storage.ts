@@ -4,8 +4,8 @@ import { ALL_LEVELS } from '../levels.ts';
 // 他のゲームと被らない接頭辞（ukishima:）。クリア・★は面の番号（1-1〜8-5）に付く。
 // 途中のようす（KEY_SAVE）は マスの状態（マスごとに 1 文字: 0 まだ / 1 うみ / 2 しま）と 使ったヒントの数。面を作り直したら v を上げて捨てる。
 const KEY = 'ukishima:v1';
-const KEY_SAVE = 'ukishima:save:v1';
-const KEY_SAVE_OLD: string[] = [];
+const KEY_SAVE = 'ukishima:save:v2';
+const KEY_SAVE_OLD: string[] = ['ukishima:save:v1']; // 面を 作り直した（2026-11-30）。★・クリアは KEY のまま 引きつぐ
 export const starsOf = (hints: number): 1 | 2 | 3 => (hints === 0 ? 3 : hints <= 2 ? 2 : 1);
 type Rec = { stars: 1 | 2 | 3 };
 /** 途中のようす。s = マスの状態、h = ここまでに 見たヒントの数 */

@@ -10,9 +10,8 @@ import { hardOf } from './hard.ts';
 import { makeLayout } from './gen-core.ts';
 
 const SEED = 20261130;
-const ODDS_W = 3; // 前の 面より でたらめ成功率が 下がる 分の 重み
+const ODDS_W = 5; // 前の 面より でたらめ成功率が 下がる 分の 重み
 const GROW = 1.12; // 同じ ワールドの 中で、前の 面より これだけ 難しく したい（重み。条件では ない）
-const GROW8 = 1.4;
 const ODDS_T = (t: number): number => 1.2 + t * 0.38; // 面（0〜39）ごとの でたらめ成功率の ねらい（log10。重み。条件では ない）
 const T_W = 0.8;
 
@@ -135,12 +134,14 @@ for (let w = 0; w < PLAN.length; w++) {
     const same: boolean = !!prev && prev.def.n === pl.sizes[j];
     const hmin = Math.min(...cands.map((c) => c.hard));
     const cost = (c: Cand): number => {
-      const floor = (j === 0 ? ODDS_W * Math.max(0, prevWorldOdds - c.odds) : 0) + T_W * Math.abs(c.odds - ODDS_T(w * 5 + j)) + (j > 0 && !c.def.use.includes(pl.need[0]!) ? 1.5 : 0);
+      const floor = (j === 0 ? ODDS_W * Math.max(0, prevWorldOdds - c.odds) : 0) + T_W * Math.abs(c.odds - (pl.oddsT?.[j] ?? ODDS_T(w * 5 + j))) + (j > 0 && !c.def.use.includes(pl.need[0]!) ? 1.5 : 0);
       const dg = Math.abs(givCount(c.def) - (pl.grass?.[j] ?? 0)) * 0.15;
       if (!prev) return floor + dg + 0.7 * Math.log(c.hard / hmin);
       const inv = ODDS_W * Math.max(0, prev.odds - c.odds);
       const drop = 4 * Math.max(0, Math.log(prev.hard / c.hard));
-      return floor + dg + inv + drop + 1.5 * Math.abs(Math.log(c.hard / (prev.hard * (same ? (w === 7 ? GROW8 : GROW) : 1.2))));
+      const g = pl.ramp?.[j] ?? (same ? GROW : 1.2);
+      const steep = 8 * Math.max(0, Math.log(c.hard / prev.hard) - Math.log(1.45)); // 急な 山（前の 面の 1.45 倍より 上）を 避ける（重み）
+      return floor + dg + inv + drop + steep + 1.5 * Math.abs(Math.log(c.hard / (prev.hard * g)));
     };
     cands.sort((a, b) => cost(a) - cost(b));
     const pick = cands[0]!;

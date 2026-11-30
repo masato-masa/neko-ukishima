@@ -1,5 +1,5 @@
 import { getLevel, nextLevelId, worldIndexOf } from '../../levels.ts';
-import { WORLD_TEXT, compsOf, errorsOf, hintFor, islandProgress, isFixed, isSolved, levelAllow, puzOf, tipFor, uiVal, type Errs, type Hint } from '../../logic.ts';
+import { R, WORLD_TEXT, compsOf, errorsOf, hintFor, islandProgress, isFixed, isSolved, levelAllow, puzOf, tipFor, uiVal, type Errs, type Hint } from '../../logic.ts';
 import { NO_CONN, awaCell, clueCat, landCell, waveCell, type Conn } from '../art.ts';
 import { iconBack, iconGear, iconHelp, iconHint, iconReset, iconUndo } from '../icons.ts';
 import { openHelpSheet, openSettingsSheet } from '../sheets.ts';
@@ -12,7 +12,7 @@ const reduced = (): boolean => window.matchMedia('(prefers-reduced-motion: reduc
 
 const MAX_T = 64; // 1 マスの最大（px）
 const MIN_T = 22;
-const PAD = 3; // 盤の ふちの 余白（px）
+const PAD = 2; // 盤の ふちの 余白（px）
 const SVGNS = 'http://www.w3.org/2000/svg';
 const HINT = '#ff9d2e';
 export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () => void {
@@ -418,18 +418,52 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       rows.add(Math.floor(i / n) + 1);
       cols.add((i % n) + 1);
     }
-    if (!rows.size) return 'だいだいの わの あたり';
-    if (rows.size > 2 && cols.size > 2) return 'だいだいの わの あたり';
+    if (!rows.size || (rows.size > 2 && cols.size > 2)) return 'だいだいの わの あたり';
     const parts = rows.size <= cols.size ? [...rows].sort((a, b) => a - b).map((r) => `${r} 行目`) : [...cols].sort((a, b) => a - b).map((c) => `${c} 列目`);
     return parts.join('と ');
   };
-  // ヒントは 2 段。1 回目 = どの あたりを 見るか と 手筋の 名前、もう 1 回 おすと 答えの マス。2 段目は ヒントの 数に 数えない。
+  // 1 段目の ことば（手筋ごと）。答えの マスは 言わない
+  const lookText = (h: Extract<Hint, { kind: 'move' }>): string => {
+    const rg = rangeText(h);
+    switch (h.rule) {
+      case R.DONE:
+        return `${rg}（だいだいの わ）の 島は もう 数が そろって いるよ`;
+      case R.EXTEND:
+        return `${rg}（だいだいの わ）の 島は のびる 先が ひとつだけ`;
+      case R.SEP:
+        return `${rg}（だいだいの わ）の ふたつの 島の あいだを 見てみよう`;
+      case R.BOX:
+        return `${rg}（だいだいの わ）の 海の 2×2 に 気を つけて`;
+      case R.UNREACH:
+        return `${rg}（だいだいの わ）で どの 島も とどかない マスは ないかな`;
+      case R.LINK:
+        return `${rg}（だいだいの わ）を 島に したら 海が とぎれないかな`;
+      case R.GRASS:
+        return `${rg}（だいだいの わ）の くさは どこへ つながるかな`;
+      case R.TOTAL:
+        return '島の マスの ぜんぶの 数と ？の 島を くらべてみよう';
+      case R.TRY:
+        return 'だいだいの わの マスを 島と かんがえて 進めると どうなるかな';
+      default:
+        return `${rg}を 見てみよう`;
+    }
+  };
+  const cellName = (i: number): string => `${Math.floor(i / n) + 1} 行 ${(i % n) + 1} 列`;
+  const listCells = (a: number[]): string => (a.length <= 3 ? a.map(cellName).join('・') : `${a.length} マス`);
+  // 2 段目 = 答え（島・海の マス）。ヒントの 数には 数えない
+  const answerText = (h: Extract<Hint, { kind: 'move' }>): string => {
+    const parts: string[] = [];
+    if (h.land.length) parts.push(`${listCells(h.land)}は 島`);
+    if (h.sea.length) parts.push(`${listCells(h.sea)}は 海${h.sea.length > 3 ? '（だいだいの 波）' : ''}`);
+    return h.rule < 0 ? h.text : `${parts.join('、')} ― ${h.name}`;
+  };
+  // ヒントは 2 段。1 回目 = 手筋の 名前と 見る 範囲、もう 1 回 おすと 答えの マスと わけ。2 段目は ヒントの 数に 数えない（★に ひびかない）。
   const doHint = (): void => {
     if (cleared) return;
     if (curHint && curHint.kind === 'move' && hintStage === 1) {
       hintStage = 2;
       sfx.hint();
-      setMsg(`${curHint.name} ― ${curHint.text}`, true);
+      setMsg(answerText(curHint), true);
       drawHint();
       armHint();
       return;
@@ -441,7 +475,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     hintsUsed++;
     curHint = h;
     hintStage = h.kind === 'move' && h.rule >= 0 && h.cells.length ? 1 : 2;
-    if (h.kind === 'move') setMsg(hintStage === 1 ? `手筋「${h.name}」― ${rangeText(h)}を 見てみよう（だいだいの わ）。もう 一度 おすと 答え` : `${h.name} ― ${h.text}`, true);
+    if (h.kind === 'move') setMsg(hintStage === 1 ? `手筋「${h.name}」― ${lookText(h)}。もう 一度で 答え（★は そのまま）` : answerText(h), true);
     else setMsg(h.text, true);
     drawHint();
     persist();
