@@ -54,7 +54,6 @@
         <div class="home">
           <div class="home-hero">${L0()}</div>
           <h1 class="home-title">ねこのうきしま</h1>
-          <p class="home-sub">数字の猫をたよりに海に島をうかべよう</p>
           <div class="home-buttons">
             <button class="home-btn primary resume-btn" type="button">${i>0?"続きから":"始める"}</button>
             <button class="home-btn select-btn" type="button">ステージを選ぶ</button>
