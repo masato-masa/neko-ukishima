@@ -30,15 +30,8 @@ export function openHelpSheet(kinds = 'n'): void {
   if (kinds.includes('g')) items.push(cell(pieceSvg('grass'), 'くさ', 'はじめから 島'));
   if (kinds.includes('q')) items.push(cell(pieceSvg('q'), '？', '大きさ ひみつ'));
   openSheet(
-    `<h2 class="sheet-title">遊びかた</h2>
-     <ul class="help-list">
-       <li>数字の 猫が いる <b>島</b>は、その 数の 大きさ。島は 数字を <b>ひとつ</b> ふくむ。</li>
-       <li>島どうしは <b>ふれない</b>。海は <b>ひとつに つながる</b>。</li>
-       <li>海の <b>2×2</b> は できない。</li>
-       <li>「うみ」「しま」を 切りかえて、<b>タップ</b>か <b>なぞる</b>。</li>
-     </ul>
-     ${demoSvg()}
-     <div class="lg-grid" style="grid-template-columns:repeat(${items.length > 3 ? 3 : items.length}, minmax(0, 1fr))">${items.join('')}</div>
+    `<h2 class="sheet-title">遊び方</h2>
+     <ul class="help-list" style="list-style:none;padding-left:0"><li>数字の島はその大きさにします。島同士は接せず、海は1つにつながり、2×2の海はできません。</li></ul>
      <button class="sheet-btn sheet-close" type="button">とじる</button>`,
   );
 }
