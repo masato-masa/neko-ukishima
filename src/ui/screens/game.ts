@@ -65,34 +65,34 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     <div class="app game-screen">
       <header class="header">
         <div class="header-row">
-          <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="もどる">${iconBack()}</button></div>
+          <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="戻る">${iconBack()}</button></div>
           <h1 class="title">ステージ ${level.id}</h1>
           <div class="header-actions">
             <button class="icon-btn help-btn" type="button" aria-label="遊びかた">${iconHelp()}</button>
             <button class="icon-btn settings-btn" type="button" aria-label="設定">${iconGear()}</button>
           </div>
         </div>
-        <div class="status-bar"><span class="stat prog" aria-label="島の ようす"></span></div>
+        <div class="status-bar"><span class="stat prog" aria-label="島のようす"></span></div>
       </header>
-      <div class="board-wrap"><div class="stage"><svg class="board" xmlns="${SVGNS}" role="img" aria-label="盤。マスを タップか なぞって しま・うみを ぬる"></svg></div><p class="msg" aria-live="polite"></p></div>
+      <div class="board-wrap"><div class="stage"><svg class="board" xmlns="${SVGNS}" role="img" aria-label="盤。マスをタップかなぞってしま・海をぬる"></svg></div><p class="msg" aria-live="polite"></p></div>
       <p class="sr-only" aria-live="polite"></p>
       <footer class="footer tools">
-        <div class="mode" role="group" aria-label="ぬる もの">
-          <button class="mode-btn" type="button" data-brush="1" aria-pressed="true">うみ</button>
-          <button class="mode-btn" type="button" data-brush="2" aria-pressed="false">しま</button>
+        <div class="mode" role="group" aria-label="ぬるもの">
+          <button class="mode-btn" type="button" data-brush="1" aria-pressed="true">海</button>
+          <button class="mode-btn" type="button" data-brush="2" aria-pressed="false">島</button>
         </div>
-        <button class="tool undo-btn" type="button" aria-label="ひとつもどす" disabled>${iconUndo()}</button>
-        <button class="tool retry-btn" type="button" aria-label="やりなおし">${iconReset()}</button>
+        <button class="tool undo-btn" type="button" aria-label="一つ戻す" disabled>${iconUndo()}</button>
+        <button class="tool retry-btn" type="button" aria-label="やり直し">${iconReset()}</button>
         <button class="tool hint-btn" type="button" aria-label="ヒント">${iconHint()}</button>
       </footer>
       <div class="overlay game-message" hidden>
         <div class="sheet message-card">
-          <p class="message-title">ぜんぶの 島が できあがった！</p>
+          <p class="message-title">全部の島ができあがった！</p>
           <p class="message-stars"></p>
           <p class="message-sub"></p>
           <div class="message-buttons">
-            <button class="sheet-btn next-btn" type="button">つぎへ</button>
-            <button class="sheet-btn quiet again-btn" type="button">もういちど</button>
+            <button class="sheet-btn next-btn" type="button">次へ</button>
+            <button class="sheet-btn quiet again-btn" type="button">もう一度</button>
             <button class="sheet-btn quiet select-btn" type="button">ステージへ</button>
           </div>
         </div>
@@ -274,7 +274,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
         stage.appendChild(sp);
       }
     }
-    srEl.textContent = 'ぜんぶの 島が できあがったよ';
+    srEl.textContent = '全部の島ができあがったよ';
     overlayTimer = window.setTimeout(() => {
       if (disposed) return;
       q('.message-stars').innerHTML = stars(stn);
@@ -303,7 +303,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     const now = errs.cells.size + (errs.total ? 1 : 0);
     if (now) {
       if (now > eb || !msgEl.classList.contains('note')) {
-        setMsg('ルールに あわない ところが あるよ（赤い ところ）', true);
+        setMsg('ルールに合わないところがあるよ（赤いところ）', true);
         if (now > eb) sfx.wrong();
       }
     } else if (msgEl.classList.contains('note')) setMsg(baseMsg());
@@ -378,7 +378,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     st = Int8Array.from(s2);
     refresh();
     persist();
-    if (errs.cells.size || errs.total) setMsg('ルールに あわない ところが あるよ（赤い ところ）', true);
+    if (errs.cells.size || errs.total) setMsg('ルールに合わないところがあるよ（赤いところ）', true);
     else setMsg(baseMsg());
   };
   const undo = (): void => {
@@ -418,7 +418,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       rows.add(Math.floor(i / n) + 1);
       cols.add((i % n) + 1);
     }
-    if (!rows.size || (rows.size > 2 && cols.size > 2)) return 'だいだいの わの あたり';
+    if (!rows.size || (rows.size > 2 && cols.size > 2)) return 'オレンジの輪のあたり';
     const parts = rows.size <= cols.size ? [...rows].sort((a, b) => a - b).map((r) => `${r} 行目`) : [...cols].sort((a, b) => a - b).map((c) => `${c} 列目`);
     return parts.join('と ');
   };
@@ -427,25 +427,25 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     const rg = rangeText(h);
     switch (h.rule) {
       case R.DONE:
-        return `${rg}（だいだいの わ）の 島は もう 数が そろって いるよ`;
+        return `${rg}（オレンジの輪）の島はもう数がそろっているよ`;
       case R.EXTEND:
-        return `${rg}（だいだいの わ）の 島は のびる 先が ひとつだけ`;
+        return `${rg}（オレンジの輪）の島はのびる先が一つだけ`;
       case R.SEP:
-        return `${rg}（だいだいの わ）の ふたつの 島の あいだを 見てみよう`;
+        return `${rg}（オレンジの輪）の二つの島のあいだを見てみよう`;
       case R.BOX:
-        return `${rg}（だいだいの わ）の 海の 2×2 に 気を つけて`;
+        return `${rg}（オレンジの輪）の海の 2×2 に気をつけて`;
       case R.UNREACH:
-        return `${rg}（だいだいの わ）で どの 島も とどかない マスは ないかな`;
+        return `${rg}（オレンジの輪）でどの島も届かないマスはないかな`;
       case R.LINK:
-        return `${rg}（だいだいの わ）を 島に したら 海が とぎれないかな`;
+        return `${rg}（オレンジの輪）を島にしたら海がとぎれないかな`;
       case R.GRASS:
-        return `${rg}（だいだいの わ）の くさは どこへ つながるかな`;
+        return `${rg}（オレンジの輪）のくさはどこへつながるかな`;
       case R.TOTAL:
-        return '島の マスの ぜんぶの 数と ？の 島を くらべてみよう';
+        return '島のマスの全部の数と ？の島をくらべてみよう';
       case R.TRY:
-        return 'だいだいの わの マスを 島と かんがえて 進めると どうなるかな';
+        return 'オレンジの輪のマスを島と考えて進めるとどうなるかな';
       default:
-        return `${rg}を 見てみよう`;
+        return `${rg}を見てみよう`;
     }
   };
   const cellName = (i: number): string => `${Math.floor(i / n) + 1} 行 ${(i % n) + 1} 列`;
@@ -453,8 +453,8 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   // 2 段目 = 答え（島・海の マス）。ヒントの 数には 数えない
   const answerText = (h: Extract<Hint, { kind: 'move' }>): string => {
     const parts: string[] = [];
-    if (h.land.length) parts.push(`${listCells(h.land)}は 島`);
-    if (h.sea.length) parts.push(`${listCells(h.sea)}は 海${h.sea.length > 3 ? '（だいだいの 波）' : ''}`);
+    if (h.land.length) parts.push(`${listCells(h.land)}は島`);
+    if (h.sea.length) parts.push(`${listCells(h.sea)}は海${h.sea.length > 3 ? '（オレンジの波）' : ''}`);
     return h.rule < 0 ? h.text : `${parts.join('、')} ― ${h.name}`;
   };
   // ヒントは 2 段。1 回目 = 手筋の 名前と 見る 範囲、もう 1 回 おすと 答えの マスと わけ。2 段目は ヒントの 数に 数えない（★に ひびかない）。
@@ -475,7 +475,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     hintsUsed++;
     curHint = h;
     hintStage = h.kind === 'move' && h.rule >= 0 && h.cells.length ? 1 : 2;
-    if (h.kind === 'move') setMsg(hintStage === 1 ? `手筋「${h.name}」― ${lookText(h)}。もう 一度で 答え（★は そのまま）` : answerText(h), true);
+    if (h.kind === 'move') setMsg(hintStage === 1 ? `手筋「${h.name}」― ${lookText(h)}。もう一度で答え（★はそのまま）` : answerText(h), true);
     else setMsg(h.text, true);
     drawHint();
     persist();

@@ -28,16 +28,16 @@ export interface RuleMeta {
   w: number; // 難しさの 重み
 }
 export const RULES: RuleMeta[] = [
-  { id: R.DONE, name: 'できあがり', text: '数字と おなじ 大きさに なった 島の まわりは 海（ぜんぶ できたら のこりも 海）', world: 0, w: 0.4 },
-  { id: R.EXTEND, name: 'のびる 先', text: '島が まだ 小さくて、のびられる マスが ひとつだけ → そこは 島', world: 0, w: 0.5 },
-  { id: R.SEP, name: 'ふたつの 島の あいだ', text: 'ここを 島に すると ふたつの 島が くっつく（か 大きすぎる）→ 海', world: 1, w: 1.0 },
-  { id: R.BOX, name: '2×2 は だめ', text: '海の 2×2 は できない。3 マスが 海なら、のこりは 島', world: 2, w: 1.5 },
-  { id: R.UNREACH, name: 'とどかない', text: 'どの 島も とどかない マスは 海', world: 3, w: 2.2 },
-  { id: R.LINK, name: '海を つなぐ', text: 'ここを 島に すると 海が とぎれる → 海', world: 4, w: 3 },
-  { id: R.AWA, name: 'あわは 海', text: 'あわの マスは 海', world: 5, w: 0.2 },
-  { id: R.GRASS, name: 'くさの のびる 先', text: '数字の ない 島の かたまりは どこかの 島に つながる。のびる 先が ひとつだけ → 島', world: 6, w: 1.6 },
-  { id: R.TOTAL, name: 'ぜんぶの かず', text: '島の マスの ぜんぶの 数から、？の 島の 大きさや のこりが わかる', world: 7, w: 1.6 },
-  { id: R.TRY, name: 'ためしてみる', text: 'ここを 島に（海に）すると 進めて 矛盾する → 反対が 正しい', world: 7, w: 3 },
+  { id: R.DONE, name: 'できあがり', text: '数字と同じ大きさになった島の周りは海（全部できたら残りも海）', world: 0, w: 0.4 },
+  { id: R.EXTEND, name: 'のびる先', text: '島がまだ小さくて、のびられるマスが一つだけ → そこは島', world: 0, w: 0.5 },
+  { id: R.SEP, name: '二つの島のあいだ', text: 'ここを島にすると二つの島がくっつく（か大きすぎる）→ 海', world: 1, w: 1.0 },
+  { id: R.BOX, name: '2×2 はだめ', text: '海の 2×2 はできない。3 マスが海なら、残りは島', world: 2, w: 1.5 },
+  { id: R.UNREACH, name: '届かない', text: 'どの島も届かないマスは海', world: 3, w: 2.2 },
+  { id: R.LINK, name: '海をつなぐ', text: 'ここを島にすると海がとぎれる → 海', world: 4, w: 3 },
+  { id: R.AWA, name: 'あわは海', text: 'あわのマスは海', world: 5, w: 0.2 },
+  { id: R.GRASS, name: 'くさののびる先', text: '数字のない島の塊はどこかの島につながる。のびる先が一つだけ → 島', world: 6, w: 1.6 },
+  { id: R.TOTAL, name: '全部の数', text: '島のマスの全部の数から、？の島の大きさや残りが分かる', world: 7, w: 1.6 },
+  { id: R.TRY, name: 'ためしてみる', text: 'ここを島に（海に）すると進めて矛盾する → 反対が正しい', world: 7, w: 3 },
 ];
 export const RULE_BY_ID: Record<number, RuleMeta> = Object.fromEntries(RULES.map((r) => [r.id, r]));
 const ORDER: number[] = [R.AWA, R.DONE, R.EXTEND, R.GRASS, R.SEP, R.BOX, R.TOTAL, R.UNREACH, R.LINK];
@@ -57,14 +57,14 @@ export interface WorldText {
   kinds: string; // 出てくる しるし（n 数字 / q ？ / a あわ / g くさ）
 }
 export const WORLD_TEXT: WorldText[] = [
-  { name: 'しまと うみ', teach: '数字の 猫が いる 島は、その 数の 大きさ。できあがったら まわりは 海', kinds: 'n' },
-  { name: 'ふたつの 島', teach: 'ふたつの 島に はさまれる マスは 海。島どうしは ふれない', kinds: 'n' },
-  { name: 'すきまの 海', teach: '海の 2×2 は できない。3 マスが 海なら、のこりは 島', kinds: 'n' },
-  { name: 'とどかない', teach: 'どの 島の 手も とどかない マスは 海', kinds: 'n' },
-  { name: 'つながる 海', teach: '海は ひとつに つながる。島に すると 海が とぎれる マスは 海', kinds: 'n' },
-  { name: 'あわの 海', teach: 'あわの マスは はじめから 海', kinds: 'na' },
-  { name: 'くさの 島', teach: 'くさの マスは 島の 一部。数字の ない かたまりは どこかの 島に つながる', kinds: 'nag' },
-  { name: 'かくれた 島', teach: '？の 島は 大きさが かくれている。島の マスの ぜんぶの 数から わかる', kinds: 'nagq' },
+  { name: '島と海', teach: '数字の猫がいる島は、その数の大きさ。できあがったら周りは海', kinds: 'n' },
+  { name: '二つの島', teach: '二つの島にはさまれるマスは海。島どうしは触れない', kinds: 'n' },
+  { name: 'すきまの海', teach: '海の 2×2 はできない。3 マスが海なら、残りは島', kinds: 'n' },
+  { name: '届かない', teach: 'どの島の手も届かないマスは海', kinds: 'n' },
+  { name: 'つながる海', teach: '海は一つにつながる。島にすると海がとぎれるマスは海', kinds: 'n' },
+  { name: 'あわの海', teach: 'あわのマスは最初から海', kinds: 'na' },
+  { name: 'くさの島', teach: 'くさのマスは島の一部。数字のない塊はどこかの島につながる', kinds: 'nag' },
+  { name: 'かくれた島', teach: '？の島は大きさがかくれている。島のマスの全部の数から分かる', kinds: 'nagq' },
 ];
 
 // ---------------------------------------------------------------- 盤の 下ごしらえ
@@ -309,7 +309,7 @@ const clueOf = (c: Comp): number[] => (c.clueCell >= 0 ? [c.clueCell] : c.cells.
 type Collect = (p: Puz, val: Int8Array, info: Info, out: Out, allowTotal: boolean) => void;
 const COLLECT: Record<number, Collect> = {
   [R.AWA]: (p, val, _i, out) => {
-    for (let i = 0; i < p.N; i++) if (p.giv[i] === 'a' && val[i] === 0) out.push({ cell: i, v: 1, why: [i], text: 'あわの マスは 海' });
+    for (let i = 0; i < p.N; i++) if (p.giv[i] === 'a' && val[i] === 0) out.push({ cell: i, v: 1, why: [i], text: 'あわのマスは海' });
   },
   [R.DONE]: (p, val, info, out) => {
     let all = info.list.length > 0 || p.clues.length === 0;
@@ -321,21 +321,21 @@ const COLLECT: Record<number, Collect> = {
       }
       seenClue++;
       if (!c.done) all = false;
-      else for (const u of c.unk) out.push({ cell: u, v: 1, why: c.cells.slice(), text: '数字と おなじ 大きさに なった 島の まわりは 海' });
+      else for (const u of c.unk) out.push({ cell: u, v: 1, why: c.cells.slice(), text: '数字と同じ大きさになった島の周りは海' });
     }
     if (all && seenClue === p.clues.length) {
       const wh = p.clues.slice(0, 3);
-      for (const u of unkCells(p, val)) out.push({ cell: u, v: 1, why: wh, text: 'ぜんぶの 島が できあがった → のこりは 海' });
+      for (const u of unkCells(p, val)) out.push({ cell: u, v: 1, why: wh, text: '全部の島ができあがった → 残りは海' });
     }
   },
   [R.EXTEND]: (p, val, info, out) => {
     for (const c of info.list) {
       if (c.nClue !== 1 || c.target <= 0 || c.size >= c.target) continue;
-      if (c.unk.length === 1) out.push({ cell: c.unk[0]!, v: 2, why: clueOf(c), text: `この 島は あと ${c.target - c.size} マス。のびられる 先が ここだけ` });
+      if (c.unk.length === 1) out.push({ cell: c.unk[0]!, v: 2, why: clueOf(c), text: `この島はあと ${c.target - c.size} マス。のびられる先がここだけ` });
     }
   },
   [R.GRASS]: (p, val, info, out) => {
-    for (const c of info.list) if (c.nClue === 0 && c.unk.length === 1) out.push({ cell: c.unk[0]!, v: 2, why: c.cells.slice(0, 2), text: '数字の ない 島の かたまりは のびて つながる。のびる 先が ここだけ' });
+    for (const c of info.list) if (c.nClue === 0 && c.unk.length === 1) out.push({ cell: c.unk[0]!, v: 2, why: c.cells.slice(0, 2), text: '数字のない島の塊はのびてつながる。のびる先がここだけ' });
   },
   [R.SEP]: (p, val, info, out) => {
     for (const u of unkCells(p, val)) {
@@ -351,13 +351,13 @@ const COLLECT: Record<number, Collect> = {
       const cs = ids.map((id) => info.list[id]!);
       const withClue = cs.filter((c) => c.nClue > 0);
       if (withClue.length >= 2) {
-        out.push({ cell: u, v: 1, why: withClue.slice(0, 2).map((c) => c.clueCell), text: 'ここを 島に すると ふたつの 数字の 島が くっつく → 海' });
+        out.push({ cell: u, v: 1, why: withClue.slice(0, 2).map((c) => c.clueCell), text: 'ここを島にすると二つの数字の島がくっつく → 海' });
         continue;
       }
       if (withClue.length === 1 && ids.length >= 1) {
         const w = withClue[0]!;
         const sum = 1 + cs.reduce((a, c) => a + c.size, 0);
-        if (w.k > 0 && sum > w.k) out.push({ cell: u, v: 1, why: [w.clueCell, ...cs.filter((c) => c !== w).map((c) => c.cells[0]!)].slice(0, 3), text: `ここを 島に すると 大きすぎる（${w.k} を こえる）→ 海` });
+        if (w.k > 0 && sum > w.k) out.push({ cell: u, v: 1, why: [w.clueCell, ...cs.filter((c) => c !== w).map((c) => c.cells[0]!)].slice(0, 3), text: `ここを島にすると大きすぎる（${w.k} をこえる）→ 海` });
       }
     }
   },
@@ -372,7 +372,7 @@ const COLLECT: Record<number, Collect> = {
           if (val[x] === 1) sea++;
           else if (val[x] === 0) u = x;
         }
-        if (sea === 3 && u >= 0) out.push({ cell: u, v: 2, why: cs.filter((x) => x !== u), text: '海の 2×2 は できない → ここは 島' });
+        if (sea === 3 && u >= 0) out.push({ cell: u, v: 2, why: cs.filter((x) => x !== u), text: '海の 2×2 はできない → ここは島' });
       }
   },
   [R.TOTAL]: (p, val, _i, out, allowTotal) => {
@@ -382,8 +382,8 @@ const COLLECT: Record<number, Collect> = {
     for (let i = 0; i < p.N; i++) if (val[i] === 2) land++;
     if (!us.length) return;
     const wh = p.clues.slice(0, 3);
-    if (land === p.total) for (const u of us) out.push({ cell: u, v: 1, why: wh, text: `島の マスが ぜんぶで ${p.total} そろった → のこりは 海` });
-    else if (land + us.length === p.total) for (const u of us) out.push({ cell: u, v: 2, why: wh, text: `島の マスが ぜんぶで ${p.total}。のこりの マスが ちょうど ぜんぶ 島` });
+    if (land === p.total) for (const u of us) out.push({ cell: u, v: 1, why: wh, text: `島のマスが全部で ${p.total} 揃った → 残りは海` });
+    else if (land + us.length === p.total) for (const u of us) out.push({ cell: u, v: 2, why: wh, text: `島のマスが全部で ${p.total}。残りのマスがちょうど全部島` });
   },
   [R.UNREACH]: (p, val, info, out) => {
     const N = p.N;
@@ -436,7 +436,7 @@ const COLLECT: Record<number, Collect> = {
         .slice()
         .sort((a, b) => Math.abs(Math.floor(a / p.n) - ur) + Math.abs((a % p.n) - uc) - (Math.abs(Math.floor(b / p.n) - ur) + Math.abs((b % p.n) - uc)))
         .slice(0, 2);
-      out.push({ cell: u, v: 1, why: wh.length ? wh : [u], text: 'どの 島の 手も ここまで とどかない → 海' });
+      out.push({ cell: u, v: 1, why: wh.length ? wh : [u], text: 'どの島の手もここまで届かない → 海' });
     }
   },
   [R.LINK]: (p, val, _i, out) => {
@@ -460,7 +460,7 @@ const COLLECT: Record<number, Collect> = {
         }
       }
       const lost = sea.filter((x) => !seen[x]);
-      if (lost.length) out.push({ cell: u, v: 1, why: [sea[0]!, lost[0]!], text: 'ここを 島に すると 海が ふたつに わかれる → 海' });
+      if (lost.length) out.push({ cell: u, v: 1, why: [sea[0]!, lost[0]!], text: 'ここを島にすると海が二つにわかれる → 海' });
     }
   },
 };
@@ -505,7 +505,7 @@ function tryStep(p: Puz, val: Int8Array, allow: number): Found {
       if (propagate(p, t, allow).contra) {
         const o: 1 | 2 = v === 2 ? 1 : 2;
         const word = v === 2 ? '島に' : '海に';
-        return { rule: R.TRY, infs: [{ cell: i, v: o, why: [i], text: `ここを ${word} すると 進めて 矛盾する → ${o === 1 ? '海' : '島'}` }] };
+        return { rule: R.TRY, infs: [{ cell: i, v: o, why: [i], text: `ここを ${word} すると進めて矛盾する → ${o === 1 ? '海' : '島'}` }] };
       }
     }
   }
@@ -679,7 +679,7 @@ export function hintFor(p: Puz, val: Int8Array, sol: string, allow: number): Hin
   for (let i = 0; i < p.N; i++) if ((val[i] === 2 && sol[i] !== '#') || (val[i] === 1 && sol[i] === '#')) wrong.push(i);
   if (wrong.length) {
     const wl = wrong.filter((i) => val[i] === 2);
-    return { kind: 'mistake', cells: wrong, text: wl.length ? 'ここの 島は ちがうみたい（オレンジの ところ）。けすか、もどして みて' : 'ここの 海は ちがうみたい。ここは 島だよ' };
+    return { kind: 'mistake', cells: wrong, text: wl.length ? 'ここの島は違うみたい（オレンジのところ）。消すか、戻して見て' : 'ここの海は違うみたい。ここは島だよ' };
   }
   const cur = val.slice();
   const f = findStep(p, cur, allow);
@@ -698,7 +698,7 @@ export function hintFor(p: Puz, val: Int8Array, sol: string, allow: number): Hin
     };
   }
   // 手筋で 進めない とき（ふつうは 起きない）: 正解の 島を 1 つ 教える
-  for (let i = 0; i < p.N; i++) if (sol[i] === '#' && val[i] !== 2) return { kind: 'move', rule: -1, name: 'ここは 島', text: 'ここは 島の 一部', cells: [], land: [i], sea: [] };
+  for (let i = 0; i < p.N; i++) if (sol[i] === '#' && val[i] !== 2) return { kind: 'move', rule: -1, name: 'ここは島', text: 'ここは島の一部', cells: [], land: [i], sea: [] };
   return { kind: 'done' };
 }
 

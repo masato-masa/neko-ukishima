@@ -142,5 +142,5 @@ export function heroHtml(): string {
   isle(170, 130, [[0, 0], [0, 1]], '2', 54, 0.5, 1);
   isle(44, 190, [[0, 0]], '1', 54, 1, 2);
   isle(190, 220, [[0, 0]], '1', 44, 1.5, 3);
-  return `<div class="hero" role="img" aria-label="うみに うかぶ 猫の しまの 絵"><svg class="hero-svg" viewBox="0 0 300 300">${o}</svg></div>`;
+  return `<div class="hero" role="img" aria-label="海にうかぶ猫の島の絵"><svg class="hero-svg" viewBox="0 0 300 300">${o}</svg></div>`;
 }
